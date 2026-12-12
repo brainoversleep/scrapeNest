@@ -25,6 +25,10 @@ Data is never synced through your Google account (`chrome.storage.sync` is not u
 - When you enable **Go deeper → Quick mode**, the page you are scraping fetches the linked detail pages **from the same website**, using your existing browser session, exactly as if you had opened those links yourself. The responses are parsed locally.
 - When you enable **Go deeper → Render mode**, linked pages are opened in background tabs of your own browser and closed after reading.
 
+## Feedback
+
+The extension includes an optional **Feedback** form. It does not send anything by itself. When you click *Send with email app*, *Send with Gmail* or *Post as GitHub issue*, ScrapeNest opens a pre-filled message in that app or website, and **you** review it and choose whether to send it. The message contains only what you typed, your optional star rating and, if you tick the boxes, the current page's address and technical details (extension version, browser name and version, platform, and a summary of your last scrape: row and page counts, pagination mode and stop reason). Scraped data is never included. If you send it, the maintainer receives it like any normal email or GitHub issue and uses it only to improve ScrapeNest.
+
 ## Permissions
 
 - `activeTab`, `scripting`: run the scraper in the current tab when you click.

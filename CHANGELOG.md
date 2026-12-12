@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- In-app **Feedback** screen: type, star rating, message, optional page address and technical summary, and a live preview. Sends through the user's own email app, Gmail or a GitHub issue (no background network calls). The draft is kept locally until it is sent.
+- "How did this scrape go?" prompt after each run.
+- `src/config.js` for the feedback address and GitHub repo.
+
 ## [1.0.0] – 2026-12-11
 
 ### Added
