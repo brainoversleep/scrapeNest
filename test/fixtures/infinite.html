@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Infinite feed – demo</title><link rel="stylesheet" href="_style.css"></head>
+<body><nav class="top"><a href="index.html">← Demo home</a></nav>
+<h1>Volunteer feed (infinite scroll)</h1>
+<div id="feed"></div><p class="meta" id="status">Loading…</p>
+<script src="_data.js"></script>
+<script>
+  let shown = 0; let busy = false;
+  function more() {
+    if (busy || shown >= DEMO.length) return; busy = true;
+    setTimeout(() => {
+      const feed = document.getElementById('feed');
+      for (const m of DEMO.slice(shown, shown + 10)) feed.insertAdjacentHTML('beforeend', `<div class="post">${memberHTML(m)}<span class="meta">€${m.donations}</span></div>`);
+      shown = Math.min(shown + 10, DEMO.length); busy = false;
+      document.getElementById('status').textContent = shown >= DEMO.length ? 'You reached the end.' : 'Scroll for more…';
+    }, 400);
+  }
+  addEventListener('scroll', () => { if (innerHeight + scrollY >= document.body.scrollHeight - 200) more(); });
+  more();
+</script></body></html>

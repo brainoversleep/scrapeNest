@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Member directory – demo</title><link rel="stylesheet" href="_style.css"></head>
+<body><nav class="top"><a href="index.html">← Demo home</a></nav>
+<h1>Member directory</h1>
+<div id="members"></div>
+<div class="pager" id="pager"></div>
+<script src="_data.js"></script>
+<script>
+  const PER = 8; let page = 1; const pages = Math.ceil(DEMO.length / PER);
+  function render() {
+    // Simulate an API delay like a real single-page app
+    document.getElementById('members').innerHTML = '<p class="meta">Loading…</p>';
+    setTimeout(() => {
+      document.getElementById('members').innerHTML = DEMO.slice((page-1)*PER, page*PER)
+        .map(m => `<div class="member">${memberHTML(m)}</div>`).join('');
+      const p = document.getElementById('pager'); p.innerHTML = '';
+      const btn = (label, to, cls, disabled) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; if (disabled) b.disabled = true; b.onclick = () => { page = to; render(); }; p.append(b); };
+      btn('‹ Prev', page-1, '', page === 1);
+      for (let i = 1; i <= pages; i++) btn(String(i), i, i === page ? 'current' : '');
+      btn('Next ›', page+1, 'next', page === pages);
+    }, 350);
+  }
+  render();
+</script></body></html>

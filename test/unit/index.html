@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ScrapeNest unit tests</title>
+  <style>
+    body { font: 13px system-ui, sans-serif; margin: 20px; }
+    .pass { color: #059669; } .fail { color: #e11d48; font-weight: 700; }
+    #sandbox { position: relative; }
+  </style>
+</head>
+<body>
+  <h1>ScrapeNest unit tests</h1>
+  <p>Serve the repo root over HTTP (<code>./scripts/test.sh</code> does this) and open <code>/test/unit/</code>.</p>
+  <ol id="results"></ol>
+  <div id="sandbox"></div>
+
+  <script src="../../src/lib/core.js"></script>
+  <script src="../../src/content/dom.js"></script>
+  <script src="../../src/content/extractor.js"></script>
+  <script src="../../src/content/detector.js"></script>
+  <script src="../../src/content/paginator.js"></script>
+  <script src="../../src/content/deep.js"></script>
+  <script src="../../src/content/picker.js"></script>
+  <script type="module" src="tests.js"></script>
+</body>
+</html>

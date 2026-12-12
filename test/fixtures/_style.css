@@ -1,0 +1,8 @@
+body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#0f172a}
+a{color:#6d28d9} nav.top{display:flex;gap:14px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;margin-bottom:18px}
+table{border-collapse:collapse;width:100%} th,td{border:1px solid #e2e8f0;padding:6px 10px;text-align:left} th{background:#f1f5f9}
+.member,.post,.item{border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin:10px 0;display:flex;gap:14px;align-items:center}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#c4b5fd,#99f6e4);flex:none}
+.name{font-weight:700} .city,.meta{color:#64748b;font-size:13px} .tag{background:#ede9fe;color:#6d28d9;border-radius:99px;padding:1px 8px;font-size:12px}
+.pager{display:flex;gap:6px;margin:16px 0} .pager button,.pager a{padding:5px 11px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;text-decoration:none;color:#0f172a}
+.pager .current{background:#6d28d9;color:#fff;border-color:#6d28d9} button.more{padding:8px 16px;border-radius:8px;border:0;background:#6d28d9;color:#fff;cursor:pointer}

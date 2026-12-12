@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Load more – demo</title><link rel="stylesheet" href="_style.css"></head>
+<body><nav class="top"><a href="index.html">← Demo home</a></nav>
+<h1>Projects ("Load more")</h1>
+<div id="list"></div><button class="more" id="more">Load more</button>
+<script src="_data.js"></script>
+<script>
+  let shown = 0;
+  function more() {
+    const list = document.getElementById('list');
+    for (const m of DEMO.slice(shown, shown + 12)) list.insertAdjacentHTML('beforeend', `<div class="item">${memberHTML(m)}</div>`);
+    shown += 12;
+    if (shown >= DEMO.length) document.getElementById('more').remove();
+  }
+  document.getElementById('more').onclick = () => setTimeout(more, 300);
+  more();
+</script></body></html>

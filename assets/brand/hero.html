@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<!--
+  Hero / social-preview / store-marquee artwork. Rendered by scripts/build-images.sh.
+  ?size=hero (1280x640, default) | marquee (1400x560) | small (440x280)
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --v:#7c3aed; --t:#14b8a6; --ink:#e2e8f0; --mut:#94a3b8; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; }
+  body {
+    width:1280px; height:640px; overflow:hidden; position:relative;
+    font-family: -apple-system, "SF Pro Display", "Segoe UI", Inter, Roboto, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(800px 500px at 0% 0%, rgba(124,58,237,.55), transparent 60%),
+      radial-gradient(700px 500px at 100% 100%, rgba(20,184,166,.45), transparent 60%),
+      radial-gradient(500px 300px at 70% 10%, rgba(236,72,153,.18), transparent 70%),
+      #0b1020;
+  }
+  .grid-bg {
+    position:absolute; inset:0; opacity:.18;
+    background-image: linear-gradient(rgba(148,163,184,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.25) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at 40% 50%, #000 30%, transparent 75%);
+  }
+  .left { position:absolute; left:72px; top:78px; width:560px; }
+  .logo-row { display:flex; align-items:center; gap:20px; }
+  .logo-row img { width:96px; height:96px; filter: drop-shadow(0 12px 30px rgba(124,58,237,.55)); }
+  h1 {
+    margin:0; font-size:68px; letter-spacing:-2px; line-height:1;
+    background: linear-gradient(90deg, #fff 0%, #ddd6fe 45%, #5eead4 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .kicker { font-size:15px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:#5eead4; margin-bottom:6px; }
+  .sub { font-size:27px; line-height:1.3; margin:30px 0 26px; color:#f1f5f9; font-weight:600; letter-spacing:-.3px; }
+  .sub em { font-style:normal; background:linear-gradient(90deg,#c4b5fd,#5eead4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; }
+  .chip {
+    display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:600;
+    background: rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14);
+    padding:8px 14px; border-radius:999px; color:#e2e8f0; backdrop-filter: blur(4px);
+  }
+  .chip i { width:8px; height:8px; border-radius:50%; background:var(--t); box-shadow:0 0 10px var(--t); display:inline-block; }
+  .chip.v i { background:#a78bfa; box-shadow:0 0 10px #a78bfa; }
+  .foot { position:absolute; left:72px; bottom:44px; font-size:15px; color:var(--mut); display:flex; gap:18px; align-items:center; }
+  .foot b { color:#5eead4; }
+  .shield { display:inline-flex; align-items:center; gap:8px; color:#a7f3d0; font-weight:700; }
+  .shield svg { width:20px; height:20px; }
+
+  /* ---------- browser mock ---------- */
+  .browser {
+    position:absolute; right:64px; top:70px; width:560px; height:440px;
+    background:#f8fafc; border-radius:16px; overflow:hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08);
+    transform: perspective(1600px) rotateY(-9deg) rotateX(3deg);
+  }
+  .chrome { height:40px; background:#e2e8f0; display:flex; align-items:center; gap:7px; padding:0 14px; }
+  .chrome span { width:11px; height:11px; border-radius:50%; background:#f87171; }
+  .chrome span:nth-child(2){ background:#fbbf24 } .chrome span:nth-child(3){ background:#34d399 }
+  .url { margin-left:14px; flex:1; height:24px; border-radius:7px; background:#fff; font-size:11px; color:#64748b; display:flex; align-items:center; padding:0 10px; }
+  .url img { width:16px; height:16px; margin-left:auto; }
+  .page { position:absolute; left:0; top:40px; bottom:0; right:200px; padding:16px; color:#0f172a; }
+  .page h3 { margin:0 0 10px; font-size:15px; }
+  .row {
+    display:grid; grid-template-columns: 28px 1fr 64px 52px; gap:8px; align-items:center;
+    background:#fff; border-radius:8px; padding:7px 8px; margin-bottom:7px; font-size:11px;
+    box-shadow:0 1px 2px rgba(15,23,42,.06);
+    outline:2px dashed var(--v); outline-offset:1px;
+  }
+  .av { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#c4b5fd,#99f6e4); }
+  .ln { height:7px; border-radius:4px; background:#cbd5e1; margin:3px 0; }
+  .ln.d { background:#475569; width:80%; } .ln.s { width:55%; }
+  .hl { background:rgba(20,184,166,.22); box-shadow:inset 0 0 0 1px rgba(20,184,166,.9); border-radius:4px; padding:2px 4px; font-weight:700; color:#0f766e; text-align:center; }
+  .pill { font-size:10px; padding:2px 6px; border-radius:999px; background:#ede9fe; color:#6d28d9; font-weight:700; text-align:center; }
+  .pager { display:flex; gap:5px; margin-top:6px; font-size:10px; }
+  .pager b { padding:3px 7px; border-radius:5px; background:#fff; border:1px solid #e2e8f0; color:#475569; }
+  .pager b.on { background:var(--v); color:#fff; border-color:var(--v); }
+  .pager b.nx { outline:2px solid var(--t); outline-offset:1px; }
+
+  .panel { position:absolute; right:0; top:40px; bottom:0; width:200px; background:#fff; border-left:1px solid #e2e8f0; color:#0f172a; font-size:10px; }
+  .ph { background:linear-gradient(120deg,#4c1d95,#7c3aed 45%,#0d9488); color:#fff; padding:9px 10px; display:flex; align-items:center; gap:7px; }
+  .ph img { width:20px; height:20px; border-radius:5px; }
+  .ph b { font-size:12px; }
+  .ph .lb { margin-left:auto; font-size:8px; background:rgba(255,255,255,.2); padding:2px 6px; border-radius:999px; font-weight:700; }
+  .pc { margin:8px; border:1px solid #e2e8f0; border-radius:9px; padding:8px; }
+  .pc .t { display:flex; align-items:center; gap:6px; font-weight:700; font-size:11px; margin-bottom:6px; }
+  .n { width:15px; height:15px; border-radius:50%; background:linear-gradient(135deg,var(--v),var(--t)); color:#fff; display:grid; place-items:center; font-size:8px; }
+  .col { display:flex; justify-content:space-between; background:#f1f5f9; border-radius:5px; padding:4px 6px; margin-bottom:4px; }
+  .col span:last-child { color:#64748b; }
+  .seg { display:grid; grid-template-columns:repeat(3,1fr); background:#f1f5f9; border-radius:6px; padding:2px; gap:2px; text-align:center; font-weight:700; color:#64748b; }
+  .seg span { padding:4px 0; border-radius:5px; font-size:8.5px; }
+  .seg .on { background:#fff; color:var(--v); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .bar { height:6px; border-radius:99px; background:#f1f5f9; overflow:hidden; margin:6px 0; }
+  .bar div { width:72%; height:100%; background:linear-gradient(90deg,var(--v),var(--t)); }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .stats div { background:#f1f5f9; border-radius:6px; padding:4px; text-align:center; }
+  .stats b { display:block; font-size:13px; }
+  .stats .ok b { color:#059669; }
+
+  .file {
+    position:absolute; right:26px; bottom:52px; width:150px; padding:14px 16px; border-radius:16px;
+    background: rgba(15,23,42,.85); border:1px solid rgba(255,255,255,.14);
+    box-shadow: 0 20px 40px rgba(0,0,0,.5); display:flex; gap:12px; align-items:center;
+  }
+  .doc { width:38px; height:46px; border-radius:6px; background:linear-gradient(160deg,#34d399,#059669); position:relative; display:grid; place-items:center; color:#fff; font-weight:800; font-size:10px; }
+  .doc::after { content:""; position:absolute; right:0; top:0; border-style:solid; border-width:0 10px 10px 0; border-color: transparent #0b1020 transparent transparent; opacity:.5; }
+  .file b { display:block; font-size:14px; color:#fff; }
+  .file span { font-size:11px; color:var(--mut); }
+  .file.json { right:190px; bottom:28px; width:140px; }
+  .file.json .doc { background:linear-gradient(160deg,#a78bfa,#6d28d9); }
+
+  /* ----- size variants ----- */
+  body.marquee { width:1400px; height:560px; }
+  body.marquee .left { left:90px; top:58px; }
+  body.marquee .browser { right:110px; top:52px; height:420px; }
+  body.marquee .file { right:72px; bottom:40px; }
+  body.marquee .file.json { right:236px; bottom:18px; }
+  body.marquee .foot { left:90px; bottom:36px; }
+  body.marquee .sub { margin:24px 0 20px; }
+
+  body.small { width:440px; height:280px; }
+  body.small .browser, body.small .file, body.small .foot, body.small .chips .x { display:none; }
+  body.small .left { left:30px; top:30px; width:390px; }
+  body.small .logo-row img { width:64px; height:64px; }
+  body.small h1 { font-size:42px; letter-spacing:-1px; }
+  body.small .kicker { font-size:10px; letter-spacing:2px; }
+  body.small .sub { font-size:17px; margin:18px 0 14px; }
+  body.small .chip { font-size:11px; padding:5px 10px; }
+  body.small .chips { gap:6px; }
+</style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <div class="left">
+    <div class="logo-row">
+      <img src="logo.svg" alt="">
+      <div>
+        <div class="kicker">Chrome extension</div>
+        <h1>ScrapeNest</h1>
+      </div>
+    </div>
+    <p class="sub">Point. Click. Export.<br><em>Scrape tables &amp; multi-page lists</em><br>100% inside your browser.</p>
+    <div class="chips">
+      <span class="chip"><i></i>Paginated tables</span>
+      <span class="chip v"><i></i>Infinite scroll</span>
+      <span class="chip"><i></i>Nested pages</span>
+      <span class="chip v x"><i></i>CSV · JSON · Sheets</span>
+      <span class="chip x"><i></i>Zero backend</span>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="shield"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Privacy-first</span>
+    <span>No cloud · No credits · No accounts · <b>0 bytes</b> sent to servers</span>
+  </div>
+
+  <div class="browser">
+    <div class="chrome"><span></span><span></span><span></span><div class="url">https://directory.example.org/members?page=3<img src="logo.svg" alt=""></div></div>
+    <div class="page">
+      <h3>Member directory</h3>
+      <div class="row"><div class="av"></div><div><div class="ln d"></div><div class="ln s"></div></div><div class="hl">Berlin</div><div class="pill">Data</div></div>
+      <div class="row"><div class="av"></div><div><div class="ln d" style="width:65%"></div><div class="ln s"></div></div><div class="hl">Pune</div><div class="pill">Health</div></div>
+      <div class="row"><div class="av"></div><div><div class="ln d" style="width:72%"></div><div class="ln s" style="width:40%"></div></div><div class="hl">Nairobi</div><div class="pill">Policy</div></div>
+      <div class="row"><div class="av"></div><div><div class="ln d" style="width:58%"></div><div class="ln s"></div></div><div class="hl">Lima</div><div class="pill">Data</div></div>
+      <div class="row"><div class="av"></div><div><div class="ln d" style="width:76%"></div><div class="ln s" style="width:45%"></div></div><div class="hl">Toronto</div><div class="pill">Ed-tech</div></div>
+      <div class="pager"><b>‹</b><b>1</b><b>2</b><b class="on">3</b><b>4</b><b class="nx">Next ›</b></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><img src="logo.svg" alt=""><b>ScrapeNest</b><span class="lb">100% local</span></div>
+      <div class="pc">
+        <div class="t"><span class="n">2</span>Columns</div>
+        <div class="col"><span>Name</span><span>Text</span></div>
+        <div class="col"><span>City</span><span>Text</span></div>
+        <div class="col"><span>Profile URL</span><span>Link</span></div>
+      </div>
+      <div class="pc">
+        <div class="t"><span class="n">3</span>Pages</div>
+        <div class="seg"><span>Single</span><span class="on">Next</span><span>Scroll</span></div>
+      </div>
+      <div class="pc">
+        <div class="t"><span class="n">5</span>Scraping…</div>
+        <div class="bar"><div></div></div>
+        <div class="stats"><div><b>1,248</b>rows</div><div class="ok"><b>0 B</b>sent</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file json"><div class="doc">{ }</div><div><b>JSON</b><span>ready</span></div></div>
+  <div class="file"><div class="doc">CSV</div><div><b>members.csv</b><span>1,248 rows</span></div></div>
+
+  <script>
+    const size = new URLSearchParams(location.search).get('size');
+    if (size) document.body.classList.add(size);
+  </script>
+</body>
+</html>

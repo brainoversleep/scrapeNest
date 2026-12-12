@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScrapeNest</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="../../icons/icon48.png" alt="" width="30" height="30" />
+      <div>
+        <h1>ScrapeNest</h1>
+        <p class="tagline">Local table &amp; multi-page scraper</p>
+      </div>
+    </div>
+    <span class="local-badge" title="ScrapeNest has no server. Data is read in this tab and stored only in this browser.">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      100% local
+    </span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="scrape" aria-selected="true">Scrape</button>
+    <button role="tab" data-view="datasets" aria-selected="false">Datasets <span class="pill" id="dsCount">0</span></button>
+    <button role="tab" data-view="recipes" aria-selected="false">Recipes</button>
+    <button role="tab" data-view="settings" aria-selected="false">Settings</button>
+  </nav>
+
+  <main>
+    <!-- ============================ SCRAPE ============================ -->
+    <section id="view-scrape" class="view">
+      <div class="page-card">
+        <div class="page-meta">
+          <div class="page-title" id="pageTitle">—</div>
+          <div class="page-url" id="pageUrl"></div>
+        </div>
+        <button class="btn small ghost" id="grantBtn" hidden>Allow on this site</button>
+      </div>
+
+      <div class="alert" id="alert" role="status" hidden></div>
+      <div class="hint" id="recipeHint" hidden></div>
+
+      <!-- Step 1 -->
+      <div class="step" id="step1">
+        <div class="step-h"><span class="num">1</span><h2>Find the data</h2></div>
+        <div class="btn-row">
+          <button class="btn primary" id="detectBtn">Auto-detect</button>
+          <button class="btn" id="pickBtn">Point &amp; click</button>
+        </div>
+        <div class="picker-bar" id="pickerBar" hidden>
+          <span class="pulse"></span>
+          <span id="pickerMsg">Click any field inside a list on the page…</span>
+          <div class="btn-row tight">
+            <button class="btn small" id="narrowerBtn" title="Smaller records">Narrower</button>
+            <button class="btn small" id="widerBtn" title="Bigger records">Wider</button>
+            <button class="btn small primary" id="pickDoneBtn">Done</button>
+          </div>
+        </div>
+        <ul class="cards" id="candidates"></ul>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step" id="step2" hidden>
+        <div class="step-h"><span class="num">2</span><h2>Columns</h2><span class="meta" id="recordCount"></span></div>
+        <ul class="columns" id="columns"></ul>
+        <div class="btn-row">
+          <button class="btn small" id="addColBtn">+ Add column by clicking</button>
+          <button class="btn small ghost" id="refreshBtn">Refresh preview</button>
+        </div>
+        <div class="preview-wrap"><table class="preview" id="preview"></table></div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step" id="step3" hidden>
+        <div class="step-h"><span class="num">3</span><h2>Pages</h2></div>
+        <div class="segmented" id="pgMode" role="radiogroup">
+          <label><input type="radio" name="pg" value="none" checked /><span>This page</span></label>
+          <label><input type="radio" name="pg" value="next" /><span>Next button</span></label>
+          <label><input type="radio" name="pg" value="scroll" /><span>Infinite scroll</span></label>
+          <label><input type="radio" name="pg" value="loadmore" /><span>Load more</span></label>
+        </div>
+        <div class="pg-control" id="pgControl" hidden>
+          <span id="pgControlText">Looking for the button…</span>
+          <div class="btn-row tight">
+            <button class="btn small" id="pgPickBtn">Pick</button>
+            <button class="btn small ghost" id="pgAutoBtn">Auto</button>
+          </div>
+        </div>
+        <div class="grid3" id="pgLimits" hidden>
+          <label>Max pages<input type="number" id="maxPages" min="1" max="100000" /></label>
+          <label>Delay (ms)<input type="number" id="delayMs" min="0" max="60000" step="100" /></label>
+          <label>Max rows<input type="number" id="maxRows" min="1" /></label>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step" id="step4" hidden>
+        <div class="step-h">
+          <span class="num">4</span><h2>Go deeper</h2><span class="meta">optional</span>
+          <label class="switch"><input type="checkbox" id="deepOn" /><span></span></label>
+        </div>
+        <p class="muted small">Open the link in each row (profile, product, directory entry…) and add its details as extra columns.</p>
+        <div id="deepCfg" hidden>
+          <label class="field">Link column<select id="deepLink"></select></label>
+          <div class="segmented two">
+            <label><input type="radio" name="deepMode" value="quick" checked /><span>Quick (HTML)</span></label>
+            <label><input type="radio" name="deepMode" value="render" /><span>Render pages (JS)</span></label>
+          </div>
+          <label class="check"><input type="checkbox" id="deepAuto" checked /> Auto-extract facts (title, description, label/value pairs, email, phone)</label>
+          <div class="sub-h">Custom detail fields</div>
+          <ul class="columns" id="deepFields"></ul>
+          <p class="muted small">To add one: open any detail page <b>in this tab</b>, click "Pick field", click the value, then go back to the list.</p>
+          <div class="btn-row">
+            <button class="btn small" id="deepPickBtn">Pick field on detail page</button>
+          </div>
+          <div class="grid3">
+            <label>Parallel<input type="number" id="deepConc" min="1" max="6" value="2" /></label>
+            <label>Delay (ms)<input type="number" id="deepDelay" min="0" step="100" value="500" /></label>
+            <span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step run" id="step5" hidden>
+        <div class="btn-row">
+          <button class="btn primary big" id="startBtn">Start scraping</button>
+          <button class="btn" id="saveRecipeBtn" title="Save these settings to reuse later">Save recipe</button>
+        </div>
+        <form class="inline-form" id="recipeForm" hidden>
+          <input type="text" id="recipeName" placeholder="Recipe name" aria-label="Recipe name" required maxlength="80" />
+          <button class="btn small primary" type="submit">Save</button>
+          <button class="btn small ghost" type="button" id="recipeCancel">Cancel</button>
+        </form>
+        <div class="job" id="job" hidden>
+          <div class="job-head">
+            <strong id="jobStatus">Running…</strong>
+            <button class="btn small danger" id="stopBtn">Stop</button>
+          </div>
+          <div class="bar"><div class="bar-fill" id="jobBar"></div></div>
+          <div class="stats">
+            <div><b id="statRows">0</b><span>rows</span></div>
+            <div><b id="statPages">0</b><span id="statPagesLbl">pages</span></div>
+            <div><b id="statDeep">–</b><span>details</span></div>
+            <div><b>0&nbsp;B</b><span>sent to servers</span></div>
+          </div>
+          <ol class="log" id="jobLog"></ol>
+          <div class="btn-row" id="jobExport" hidden>
+            <button class="btn primary" data-export="csv">Download CSV</button>
+            <button class="btn" data-export="json">JSON</button>
+            <button class="btn" data-export="tsv">Copy for Sheets</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ DATASETS ============================ -->
+    <section id="view-datasets" class="view" hidden>
+      <div class="view-h">
+        <h2>Datasets</h2>
+        <span class="meta">Stored only in this browser</span>
+      </div>
+      <ul class="list" id="datasetList"></ul>
+      <p class="empty" id="datasetEmpty">No datasets yet. Scrape something and it will appear here.</p>
+    </section>
+
+    <!-- ============================ RECIPES ============================ -->
+    <section id="view-recipes" class="view" hidden>
+      <div class="view-h">
+        <h2>Recipes</h2>
+        <div class="btn-row tight">
+          <button class="btn small" id="importBtn">Import</button>
+          <button class="btn small" id="exportRecipesBtn">Export all</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden />
+        </div>
+      </div>
+      <p class="muted small">A recipe stores where the data is, how to paginate and what to collect — never the data itself. Share recipe files with your team.</p>
+      <ul class="list" id="recipeList"></ul>
+      <p class="empty" id="recipeEmpty">No recipes yet. Configure a scrape and click "Save recipe".</p>
+    </section>
+
+    <!-- ============================ SETTINGS ============================ -->
+    <section id="view-settings" class="view" hidden>
+      <div class="view-h"><h2>Settings</h2></div>
+      <form id="settingsForm" class="settings">
+        <fieldset>
+          <legend>Export</legend>
+          <label class="field">CSV delimiter
+            <select name="delimiter">
+              <option value=",">Comma ( , )</option>
+              <option value=";">Semicolon ( ; ) – European Excel</option>
+              <option value="&#9;">Tab</option>
+              <option value="|">Pipe ( | )</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="bom" /> Add UTF-8 BOM (Excel opens accents/emoji correctly)</label>
+          <label class="check"><input type="checkbox" name="formulaGuard" /> Protect against CSV formula injection</label>
+          <label class="check"><input type="checkbox" name="provenance" /> Add <code>_page</code> and <code>_source_url</code> columns</label>
+        </fieldset>
+        <fieldset>
+          <legend>Defaults</legend>
+          <div class="grid3">
+            <label>Delay (ms)<input type="number" name="delayMs" min="0" step="100" /></label>
+            <label>Max pages<input type="number" name="maxPages" min="1" /></label>
+            <label>Max rows<input type="number" name="maxRows" min="1" /></label>
+          </div>
+        </fieldset>
+      </form>
+      <div class="privacy">
+        <h3>Privacy</h3>
+        <ul>
+          <li>No account, no server, no analytics, no tracking.</li>
+          <li>Pages are read inside your own browser tab using your existing session.</li>
+          <li>Data is stored in <code>chrome.storage.local</code> on this device only.</li>
+          <li>The extension's own pages are locked down by a Content-Security-Policy that blocks outside connections.</li>
+        </ul>
+        <p class="muted small">Local storage used: <b id="bytesUsed">–</b></p>
+        <button class="btn danger" id="eraseBtn">Erase all local data</button>
+      </div>
+      <p class="muted small legal">Please scrape responsibly: respect each website's terms of service, robots rules, rate limits and applicable privacy laws (GDPR, CCPA…).</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>ScrapeNest <span id="version"></span></span>
+    <a href="https://github.com/brainoversleep/scrapeNest" id="repoLink" target="_blank" rel="noopener">Open source</a>
+  </footer>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="../lib/core.js"></script>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

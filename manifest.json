@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "ScrapeNest – Local Table & Multi-Page Scraper",
+  "short_name": "ScrapeNest",
+  "version": "1.0.0",
+  "description": "Point-and-click scraping of tables, paginated lists, infinite scroll and nested pages. Runs 100% locally. Export CSV/JSON.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open ScrapeNest",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage", "sidePanel", "tabs"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Open ScrapeNest"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self'; img-src 'self' data:"
+  }
+}

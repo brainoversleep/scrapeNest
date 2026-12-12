@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Profile – demo</title>
+<meta name="description" content="Member profile in the demo directory."><link rel="stylesheet" href="_style.css"></head>
+<body><nav class="top"><a href="index.html">← Demo home</a></nav>
+<h1 id="who">Member profile</h1>
+<p class="org">Open Data Collective</p>
+<dl>
+  <dt>Focus area</dt><dd>Open data &amp; transparency</dd>
+  <dt>Country</dt><dd>Kenya</dd>
+  <dt>Founded</dt><dd>2014</dd>
+</dl>
+<p>Contact: <a href="mailto:hello@example.org">hello@example.org</a> · <a href="tel:+254700000000">+254 700 000 000</a></p>
+<script src="_data.js"></script>
+<script>
+  // Only visible in "Render pages (JS)" mode – Quick mode reads the static HTML above.
+  const id = Number(new URLSearchParams(location.search).get('id')) || 1;
+  const m = DEMO[id - 1];
+  if (m) { document.getElementById('who').textContent = m.name; document.title = m.name + ' – demo'; }
+</script></body></html>
