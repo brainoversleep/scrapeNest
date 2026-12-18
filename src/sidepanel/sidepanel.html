@@ -152,6 +152,11 @@
             <button class="btn" data-export="json">JSON</button>
             <button class="btn" data-export="tsv">Copy for Sheets</button>
           </div>
+          <div class="fb-nudge" id="fbNudge" hidden>
+            <span>How did this scrape go?</span>
+            <button class="btn small" data-fb="praise">👍 Worked well</button>
+            <button class="btn small" data-fb="site">👎 Had problems</button>
+          </div>
         </div>
       </div>
     </section>
@@ -179,6 +184,50 @@
       <p class="muted small">A recipe stores where the data is, how to paginate and what to collect — never the data itself. Share recipe files with your team.</p>
       <ul class="list" id="recipeList"></ul>
       <p class="empty" id="recipeEmpty">No recipes yet. Configure a scrape and click "Save recipe".</p>
+    </section>
+
+    <!-- ============================ FEEDBACK ============================ -->
+    <section id="view-feedback" class="view" hidden>
+      <div class="view-h">
+        <h2>Send feedback</h2>
+        <button class="btn small ghost" id="fbBack" type="button">← Back</button>
+      </div>
+      <p class="muted small">Your feedback goes straight to the maintainer and shapes what gets built next. ScrapeNest has no server: your message opens in <b>your own</b> email app or Gmail, ready to send. You see exactly what is sent and press Send yourself.</p>
+      <form id="fbForm" class="settings" novalidate>
+        <fieldset>
+          <label class="field">What is it about?
+            <select id="fbType">
+              <option value="idea">💡 Idea / feature request</option>
+              <option value="bug">🐞 Bug report</option>
+              <option value="site">🌐 A site didn't work</option>
+              <option value="praise">💜 Praise</option>
+              <option value="other">💬 Other</option>
+            </select>
+          </label>
+          <div class="field">How would you rate ScrapeNest?
+            <div class="stars" id="fbStars" role="radiogroup" aria-label="Rating"></div>
+          </div>
+          <label class="field">Your message
+            <textarea id="fbMsg" rows="6" maxlength="1500" placeholder="What worked, what didn't, which site should we support, what should we build next?"></textarea>
+            <span class="meta count" id="fbCount">0 / 1500</span>
+          </label>
+          <label class="check"><input type="checkbox" id="fbSite" /> <span>Include the current page's address <span class="meta" id="fbSiteUrl"></span></span></label>
+          <label class="check"><input type="checkbox" id="fbTech" checked /> <span>Include technical details (version, browser, summary of the last scrape; never scraped data)</span></label>
+        </fieldset>
+        <details class="fb-preview">
+          <summary>Preview what will be sent</summary>
+          <pre id="fbPreview"></pre>
+        </details>
+        <div class="btn-row" id="fbEmailBtns">
+          <button type="submit" class="btn primary" id="fbMail">Send with email app</button>
+          <button type="button" class="btn" id="fbGmail">Send with Gmail</button>
+        </div>
+        <p class="muted small" id="fbNoEmail" hidden>Email feedback isn't set up in this build. Please post on GitHub or copy the text.</p>
+        <div class="btn-row tight">
+          <button type="button" class="btn small ghost" id="fbGithub">Post as GitHub issue</button>
+          <button type="button" class="btn small ghost" id="fbCopy">Copy text</button>
+        </div>
+      </form>
     </section>
 
     <!-- ============================ SETTINGS ============================ -->
@@ -225,7 +274,10 @@
 
   <footer class="foot">
     <span>ScrapeNest <span id="version"></span></span>
-    <a href="https://github.com/brainoversleep/scrapeNest" id="repoLink" target="_blank" rel="noopener">Open source</a>
+    <span class="foot-links">
+      <button type="button" class="link" id="fbOpen">💬 Feedback</button>
+      <a href="https://github.com/brainoversleep/scrapeNest" id="repoLink" target="_blank" rel="noopener">Open source</a>
+    </span>
   </footer>
 
   <div class="toast" id="toast" hidden></div>

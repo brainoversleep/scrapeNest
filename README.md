@@ -71,6 +71,7 @@ ScrapeNest does all of its work **inside your own browser tab**:
 - **🗂️ Datasets.** Every run is saved locally. You can re-export, preview or delete it later.
 - **📋 Recipes.** Save "where and how to scrape" for a site and re-run it in one click. Export and import recipes as JSON to share with your team. Recipes contain no scraped data.
 - **⏱️ Polite by default.** Configurable delays, page and row limits, a parallelism cap for detail pages, and a Stop button.
+- **💬 Built-in feedback.** A Feedback screen (footer → *Feedback*, or the "How did this scrape go?" prompt after each run) composes a message with an optional rating, page address and technical summary. It opens in the user's own email app or Gmail, or as a GitHub issue, so the user sees exactly what is sent and nothing goes out silently.
 - **🌗 Light and dark mode**, keyboard shortcut <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, and an accessible side-panel UI.
 
 ---
@@ -156,6 +157,7 @@ ScrapeNest is designed so that **leaking data is structurally impossible, not ju
 5. **Local storage only.** Datasets, recipes and settings live in `chrome.storage.local` (never `sync`). **Settings → Erase all local data** wipes everything.
 6. **XSS-safe UI.** Scraped content is rendered with `textContent` only. It is never interpreted as HTML inside the extension.
 7. **Safe CSV.** Formula-injection guard is on by default.
+8. **Feedback is user-sent.** The Feedback form never transmits anything itself. It hands a pre-filled message to the user's own email app, Gmail tab or GitHub, where the user reviews it and presses Send. The page address and technical details are opt-in checkboxes, and scraped data is never included.
 
 ### Permissions, and why each one is needed
 
@@ -254,6 +256,8 @@ The only requirements are **Chrome** and **python3**, which comes with macOS and
 ./scripts/package.sh       # build dist/scrapenest-<version>.zip for the Chrome Web Store
 ```
 
+**Configuration:** [`src/config.js`](src/config.js) holds the address that receives in-app feedback (`FEEDBACK_EMAIL`) and the GitHub repo used for issue links. While `FEEDBACK_EMAIL` is empty, the email buttons are hidden and only GitHub and Copy are offered.
+
 **Edit → reload loop:** change a file, then press the ↻ button on ScrapeNest's card in `chrome://extensions` and reopen the side panel. Content scripts are injected fresh on the next action.
 
 **Debugging:**
@@ -306,6 +310,7 @@ ScrapeNest is built to **benefit the whole developer and analyst community** and
 A planned share of all revenue goes to the maintainer's social-work initiatives. Ways to help today:
 
 - ⭐ **Star the repo** and share it with analysts, recruiters and researchers who need a private scraper.
+- 💬 **Send feedback** from inside the extension (footer → *Feedback*). It's the fastest way to tell us which sites to support next.
 - 🧩 **Contribute** code, recipes, translations or docs (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - 💜 **Sponsor**: GitHub Sponsors and other donation links will be added here.
 

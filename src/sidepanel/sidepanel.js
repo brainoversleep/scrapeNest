@@ -5,6 +5,8 @@
  */
 import { callTab, explainError, isScriptable, originPattern } from '../lib/bridge.js';
 import * as store from '../lib/store.js';
+import { FEEDBACK_EMAIL, GITHUB_REPO } from '../config.js';
+import * as fbk from '../lib/feedback.js';
 
 const core = globalThis.ScrapeNest.core;
 const $ = (id) => document.getElementById(id);
@@ -139,6 +141,7 @@ function switchView(name) {
   if (name === 'datasets') renderDatasets();
   if (name === 'recipes') renderRecipes();
   if (name === 'settings') renderSettings();
+  if (name === 'feedback') renderFeedback();
 }
 
 async function refreshTab() {
@@ -548,7 +551,131 @@ function renderJob(job) {
   $('jobLog').replaceChildren(...job.log.map((l) => h('li', {}, l.text)));
   $('jobLog').scrollTop = 1e6;
   $('jobExport').hidden = running || !job.rowCount;
+  $('fbNudge').hidden = running || S.fb.nudgedJob === job.id;
   if (!running) refreshDatasetCount();
+}
+
+/* ------------------------------------------------------------------ */
+/* feedback                                                            */
+/* ------------------------------------------------------------------ */
+
+S.fb = { rating: 0, nudgedJob: null };
+const emailReady = fbk.isEmail(FEEDBACK_EMAIL);
+
+function openFeedback(preset) {
+  if (preset && preset.type) $('fbType').value = preset.type;
+  if (preset && preset.rating) S.fb.rating = preset.rating;
+  if (preset && preset.type === 'site' && S.tab && isScriptable(S.tab.url)) $('fbSite').checked = true;
+  switchView('feedback');
+  $('fbMsg').focus();
+}
+
+function renderStars() {
+  $('fbStars').replaceChildren(
+    ...[1, 2, 3, 4, 5].map((n) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          role: 'radio',
+          class: n <= S.fb.rating ? 'on' : '',
+          'aria-checked': String(n === S.fb.rating),
+          'aria-label': `${n} star${n > 1 ? 's' : ''}`,
+          onclick: () => {
+            S.fb.rating = S.fb.rating === n ? 0 : n;
+            renderStars();
+            feedbackChanged();
+          }
+        },
+        '★'
+      )
+    )
+  );
+}
+
+function currentFeedback() {
+  const opts = S.recipe ? currentOptions() : null;
+  return fbk.buildFeedback({
+    type: $('fbType').value,
+    rating: S.fb.rating,
+    message: $('fbMsg').value,
+    siteUrl: $('fbSite').checked && S.tab ? S.tab.url : '',
+    tech: $('fbTech').checked
+      ? {
+          version: chrome.runtime.getManifest().version,
+          browser: fbk.browserLabel(navigator),
+          platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform,
+          lastJob: fbk.summarizeJob(S.job, S.recipe, opts && opts.pagination, opts && opts.deep.enabled)
+        }
+      : null
+  });
+}
+
+let draftTimer;
+function feedbackChanged() {
+  const n = $('fbMsg').value.length;
+  $('fbCount').textContent = `${n} / ${fbk.MAX_MESSAGE}`;
+  $('fbMsg').classList.remove('invalid');
+  const fb = currentFeedback();
+  $('fbPreview').textContent = (emailReady ? `To: ${FEEDBACK_EMAIL}\n` : '') + `Subject: ${fb.subject}\n\n${fb.body}`;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    chrome.storage.local.set({ feedbackDraft: { type: $('fbType').value, rating: S.fb.rating, message: $('fbMsg').value } });
+  }, 400);
+}
+
+async function renderFeedback() {
+  $('fbEmailBtns').hidden = !emailReady;
+  $('fbNoEmail').hidden = emailReady;
+  $('fbSiteUrl').textContent = S.tab && isScriptable(S.tab.url) ? `(${new URL(S.tab.url).hostname})` : '';
+  $('fbSite').disabled = !(S.tab && isScriptable(S.tab.url));
+  if (!S.fb.draftLoaded) {
+    S.fb.draftLoaded = true;
+    const { feedbackDraft: d } = await chrome.storage.local.get('feedbackDraft');
+    if (d) {
+      if (d.type) $('fbType').value = d.type;
+      if (!S.fb.rating && d.rating) S.fb.rating = d.rating;
+      if (d.message && !$('fbMsg').value) $('fbMsg').value = d.message;
+    }
+  }
+  renderStars();
+  feedbackChanged();
+}
+
+function validFeedback() {
+  if ($('fbMsg').value.trim().length < 5 && !S.fb.rating) {
+    $('fbMsg').classList.add('invalid');
+    $('fbMsg').focus();
+    toast('Please write a short message or give a rating');
+    return null;
+  }
+  return currentFeedback();
+}
+
+async function feedbackSent(how) {
+  await chrome.storage.local.remove('feedbackDraft');
+  $('fbMsg').value = '';
+  S.fb.rating = 0;
+  renderStars();
+  feedbackChanged();
+  toast(how === 'copy' ? 'Copied – paste it anywhere. Thank you! 💜' : 'Opened – press Send there. Thank you! 💜');
+}
+
+function sendFeedback(channel) {
+  const fb = validFeedback();
+  if (!fb) return;
+  if (channel === 'mail') {
+    // mailto: hands the message to the user's own email app; nothing is sent by ScrapeNest.
+    const a = h('a', { href: fbk.mailtoUrl(fb, FEEDBACK_EMAIL) });
+    document.body.append(a);
+    a.click();
+    a.remove();
+  } else if (channel === 'gmail') {
+    chrome.tabs.create({ url: fbk.gmailUrl(fb, FEEDBACK_EMAIL) });
+  } else if (channel === 'github') {
+    chrome.tabs.create({ url: fbk.githubIssueUrl(fb, GITHUB_REPO) });
+  }
+  feedbackSent(channel);
 }
 
 async function exportDataset(id, kind) {
@@ -933,6 +1060,31 @@ async function init() {
   chrome.tabs.onUpdated.addListener((id, info) => {
     if (S.tab && id === S.tab.id && (info.status === 'complete' || info.title)) refreshTab();
   });
+
+  // feedback
+  $('fbOpen').addEventListener('click', () => openFeedback());
+  $('fbBack').addEventListener('click', () => switchView('scrape'));
+  $('fbForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendFeedback('mail');
+  });
+  $('fbForm').addEventListener('input', feedbackChanged);
+  $('fbForm').addEventListener('change', feedbackChanged);
+  $('fbGmail').addEventListener('click', () => sendFeedback('gmail'));
+  $('fbGithub').addEventListener('click', () => sendFeedback('github'));
+  $('fbCopy').addEventListener('click', async () => {
+    const fb = validFeedback();
+    if (!fb) return;
+    await navigator.clipboard.writeText((emailReady ? `To: ${FEEDBACK_EMAIL}\n` : '') + `Subject: ${fb.subject}\n\n${fb.body}`);
+    feedbackSent('copy');
+  });
+  for (const b of document.querySelectorAll('[data-fb]')) {
+    b.addEventListener('click', () => {
+      S.fb.nudgedJob = S.job && S.job.id;
+      $('fbNudge').hidden = true;
+      openFeedback({ type: b.dataset.fb, rating: b.dataset.fb === 'praise' ? 5 : 0 });
+    });
+  }
 
   await refreshTab();
   await refreshDatasetCount();

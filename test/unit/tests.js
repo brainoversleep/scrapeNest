@@ -282,9 +282,67 @@ await test('deep: fetchAndExtract parses a same-origin page', async () => {
   ok(res.data['Focus area'], 'dl pair from fixture');
 });
 
+/* ---------------------------- feedback ----------------------------- */
+
+const fbk = await import('../../src/lib/feedback.js');
+const TO = 'team@example.org';
+
+await test('feedback: subject, rating and message', () => {
+  const fb = fbk.buildFeedback({ type: 'idea', rating: 4, message: 'Please add XLSX export\nIt would help a lot' });
+  eq(fb.subject, '[ScrapeNest feedback] Idea / feature request: Please add XLSX export');
+  ok(fb.body.includes('Rating: ★★★★☆ (4/5)'), fb.body);
+  ok(fb.body.includes('It would help a lot'));
+  ok(!fb.body.includes('Technical details'), 'no tech unless asked');
+  ok(!fb.body.includes('Site:'), 'no site unless asked');
+});
+
+await test('feedback: optional site + technical details, never scraped data', () => {
+  const lastJob = fbk.summarizeJob(
+    { status: 'done', rowCount: 60, pages: 8, reason: 'No more pages', id: 'j' },
+    { kind: 'list', columns: [{ name: 'Name' }, { name: 'Secret' }] },
+    { mode: 'next' },
+    true
+  );
+  const fb = fbk.buildFeedback({ type: 'site', message: 'Stopped early', siteUrl: 'https://x.test/list', tech: { version: '1.0.0', browser: 'Chrome 158', platform: 'macOS', lastJob } });
+  ok(fb.body.includes('Site: https://x.test/list'));
+  ok(fb.body.includes('Last scrape: done · 60 rows · 8 page(s) · mode next · list · 2 columns · go-deeper'), fb.body);
+  ok(fb.body.includes('Stop reason: No more pages'));
+  ok(!fb.body.includes('Secret'), 'column names are not leaked');
+});
+
+await test('feedback: message is capped and unknown types fall back', () => {
+  const fb = fbk.buildFeedback({ type: 'hack', message: 'x'.repeat(5000) });
+  ok(fb.subject.includes('Other'));
+  ok(fb.body.length < fbk.MAX_MESSAGE + 200, 'capped');
+});
+
+await test('feedback: mailto / Gmail / GitHub URLs round-trip the text', () => {
+  const fb = fbk.buildFeedback({ type: 'bug', rating: 2, message: 'Café & "quotes" + 100% broken?\nline 2' });
+  const m = fbk.mailtoUrl(fb, TO);
+  ok(m.startsWith('mailto:' + TO + '?subject='), m.slice(0, 60));
+  const params = new URLSearchParams(m.split('?')[1]);
+  eq(params.get('subject'), fb.subject);
+  eq(params.get('body'), fb.body);
+  const g = new URL(fbk.gmailUrl(fb, TO));
+  eq(g.searchParams.get('to'), TO);
+  eq(g.searchParams.get('body'), fb.body);
+  const gh = new URL(fbk.githubIssueUrl(fb, 'owner/repo'));
+  eq(gh.pathname, '/owner/repo/issues/new');
+  eq(gh.searchParams.get('labels'), 'feedback');
+  ok(!gh.searchParams.get('title').includes('[ScrapeNest feedback]'));
+});
+
+await test('feedback: isEmail + browserLabel', () => {
+  ok(fbk.isEmail(TO));
+  ok(!fbk.isEmail(''));
+  ok(!fbk.isEmail('not an email'));
+  eq(fbk.browserLabel({ userAgentData: { brands: [{ brand: 'Not_A Brand', version: '8' }, { brand: 'Chromium', version: '158' }, { brand: 'Google Chrome', version: '158' }] } }), 'Google Chrome 158');
+  eq(fbk.browserLabel({ userAgent: 'Mozilla/5.0 ... Chrome/158.0 Safari/537.36 Edg/158.0' }), 'Edge 158');
+});
+
 /* -------------------------- module syntax -------------------------- */
 
-for (const path of ['../../src/lib/bridge.js', '../../src/lib/store.js', '../../src/sidepanel/sidepanel.js', '../../src/background/service-worker.js']) {
+for (const path of ['../../src/config.js', '../../src/lib/bridge.js', '../../src/lib/store.js', '../../src/sidepanel/sidepanel.js', '../../src/background/service-worker.js']) {
   await test('module parses: ' + path.replace('../../', ''), async () => {
     try {
       await import(path);

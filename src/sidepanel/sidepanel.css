@@ -244,3 +244,31 @@ legend { font-weight: 700; padding: 0 4px; }
 
 .inline-form { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; }
 .btn.confirming, .icon-btn.confirming { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+/* ---------- feedback ---------- */
+.foot-links { display: inline-flex; gap: 12px; align-items: center; }
+button.link { all: unset; cursor: pointer; color: var(--brand); font-weight: 600; }
+button.link:hover, .foot a:hover { text-decoration: underline; }
+button.link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+textarea {
+  font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+  border-radius: 7px; padding: 7px 8px; width: 100%; resize: vertical; min-height: 96px;
+}
+textarea:focus { outline: 2px solid color-mix(in srgb, var(--brand) 50%, transparent); border-color: var(--brand); }
+textarea.invalid { border-color: var(--danger); }
+.count { align-self: flex-end; font-weight: 500; }
+.stars { display: flex; gap: 2px; }
+.stars button { all: unset; cursor: pointer; font-size: 22px; line-height: 1; color: var(--line); padding: 2px; border-radius: 4px; transition: transform .08s; }
+.stars button.on { color: #f59e0b; }
+.stars button:hover { transform: scale(1.15); }
+.stars button:focus-visible { outline: 2px solid var(--brand); }
+.fb-preview { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
+.fb-preview summary { cursor: pointer; font-weight: 600; font-size: 12px; }
+.fb-preview pre { white-space: pre-wrap; word-break: break-word; font: 11px/1.5 ui-monospace, Menlo, monospace; color: var(--muted); margin: 8px 0 0; max-height: 220px; overflow: auto; }
+.fb-nudge {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px;
+  background: color-mix(in srgb, var(--brand-2) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--brand-2) 35%, var(--line));
+  border-radius: 10px; padding: 7px 10px;
+}
+.fb-nudge span { flex: 1; min-width: 120px; font-weight: 600; }
+.field textarea, .field select, .field input { font-weight: 400; color: var(--ink); }

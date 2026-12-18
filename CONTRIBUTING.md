@@ -32,6 +32,7 @@ Load the folder via `chrome://extensions` → Developer mode → **Load unpacked
 | Picker overlay | `src/content/picker.js` |
 | UI | `src/sidepanel/*` |
 | Export formats | `src/lib/core.js` |
+| Feedback composer | `src/lib/feedback.js` (recipient in `src/config.js`) |
 
 Content scripts are classic scripts wrapped in IIFEs that attach to `globalThis.ScrapeNest`, so they can be injected repeatedly and unit-tested in a normal page. Extension pages and the service worker use ES modules.
 
